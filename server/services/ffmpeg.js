@@ -88,12 +88,30 @@ function rotationOf(stream) {
 
 export function createMediaTools({ ffmpegPath, ffprobePath }) {
   let status = null
+  let filters = null
   const queue = createSerialQueue()
 
   async function refreshStatus() {
     const [ffmpeg, ffprobe] = await Promise.all([detect(ffmpegPath), detect(ffprobePath)])
     status = { ffmpeg, ffprobe, checkedAt: Date.now() }
+    filters = null
     return status
+  }
+
+  /**
+   * Whether this FFmpeg build has a filter. Some minimal builds lack drawtext (no FreeType).
+   * The list is read once and cached; if it cannot be read, the filter is assumed to exist.
+   */
+  async function hasFilter(name) {
+    if (!filters) {
+      try {
+        const { code, stdout } = await runTool(ffmpegPath, ['-hide_banner', '-filters'], { timeoutMs: 15_000 })
+        filters = code === 0 ? new Set([...stdout.matchAll(/^\s*[.A-Z|]{2,3}\s+(\w+)\s/gm)].map((m) => m[1])) : new Set()
+      } catch {
+        filters = new Set()
+      }
+    }
+    return filters.size === 0 || filters.has(name)
   }
 
   async function getStatus({ refresh = false } = {}) {
@@ -217,5 +235,5 @@ export function createMediaTools({ ffmpegPath, ffprobePath }) {
     )
   }
 
-  return { ffmpegPath, getStatus, refreshStatus, requireTools, probe, describeImage, describeAudio, thumbnail, decodePcm }
+  return { ffmpegPath, getStatus, refreshStatus, requireTools, hasFilter, probe, describeImage, describeAudio, thumbnail, decodePcm }
 }

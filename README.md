@@ -86,7 +86,7 @@ synthesized track, created for these screenshots.
 | --- | --- |
 | OS | Windows 10/11 (macOS and Linux should work but are not the primary target) |
 | [Node.js](https://nodejs.org/) | 20.12 or newer (developed with Node 26 and npm 11) |
-| [FFmpeg and FFprobe](https://ffmpeg.org/download.html) | **7.0 or newer**, on `PATH` or set in `.env` (developed with 9.0.2) |
+| [FFmpeg and FFprobe](https://ffmpeg.org/download.html) | **7.0 or newer**, a full build (with `drawtext` for titles — the gyan.dev and BtbN builds have it), on `PATH` or set in `.env` (developed with 9.0.2) |
 | Browser | Microsoft Edge (included with Windows) or Google Chrome |
 | Memory | 8 GB RAM is enough; renders use about 650 MB |
 

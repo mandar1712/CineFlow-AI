@@ -190,7 +190,9 @@ export function createRenderService({ repo, tools, log = console, fontFile = fin
       // Titles: text goes into files, the font is copied in, so nothing needs escaping.
       let textFiles = []
       if (plan.overlays.length) {
-        if (fontFile) {
+        if (tools.hasFilter && !(await tools.hasFilter('drawtext'))) {
+          job.warnings.push('This FFmpeg build cannot draw text (it has no drawtext filter), so titles were left out. Install a full FFmpeg build to render titles.')
+        } else if (fontFile) {
           await copyFile(fontFile, path.join(workDir, FONT_FILE_NAME))
           textFiles = await Promise.all(
             plan.overlays.map(async (overlay, i) => {
@@ -300,7 +302,7 @@ export function createRenderService({ repo, tools, log = console, fontFile = fin
     } else if (job.status === 'running' && active?.job === job) {
       active.cancelled = true
       update(job, { stage: 'Cancelling…' })
-      active.child?.kill()
+      active.child?.kill('SIGKILL') // immediate: the output is discarded anyway (SIGTERM makes FFmpeg flush first)
     }
     return publicJob(job)
   }

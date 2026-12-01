@@ -102,6 +102,7 @@ director makes the plan and the plan's notes say why.
 | --- | --- |
 | “FFmpeg was not found” | Install FFmpeg 7 or newer (`winget install --id Gyan.FFmpeg`) and restart CineFlow, or set `FFMPEG_PATH` and `FFPROBE_PATH` in `.env`. Settings → Re-check shows the status. |
 | “Port 5174 is already in use” | Another CineFlow is running (close its window), or set `CINEFLOW_SERVER_PORT` in `.env`. |
+| “This FFmpeg build cannot draw text” | Your FFmpeg has no `drawtext` filter, so titles were left out. Install a full build (for example `winget install --id Gyan.FFmpeg`). |
 | “The project folder is not writable” | Choose another folder with `CINEFLOW_DATA_DIR` in `.env`. |
 | A photo is rejected | Use JPEG, PNG or WebP. HEIC photos are not supported — export them as JPEG first. |
 | “Beat detection was not confident” | The track has no clear beat; cuts are paced by time. Choose *cinematic* sync or another track. |

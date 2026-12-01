@@ -18,7 +18,7 @@ import { createProjectRepository } from '../../server/services/projectRepository
 import { PLAN_VERSION, planOutputFor } from '../../shared/plan.js'
 import { createProject } from '../../shared/project.js'
 
-let tmp, dataDir, mediaDir, server, base, tools, renders, hasFfmpeg
+let tmp, dataDir, mediaDir, server, base, tools, renders, repo, hasFfmpeg
 
 const H = { 'x-cineflow-client': '1' }
 async function api(method, url, json) {
@@ -81,7 +81,7 @@ before(async () => {
     await ff(['-f', 'lavfi', '-i', 'testsrc2=size=800x600', '-frames:v', '1', path.join(mediaDir, 'pattern.jpg')])
     await ff(['-f', 'lavfi', '-i', 'sine=frequency=330:duration=40', '-c:a', 'libmp3lame', '-q:a', '6', path.join(mediaDir, 'music.mp3')])
   }
-  const repo = createProjectRepository(dataDir)
+  repo = createProjectRepository(dataDir)
   await repo.init()
   renders = createRenderService({ repo, tools, log: { error() {} } })
   const app = createApp({
@@ -354,6 +354,25 @@ describe('rendering', () => {
     const leftovers = await readdir(path.join(dataDir, 'projects', long.id, 'renders')).catch(() => [])
     assert.deepEqual(leftovers, [], 'a cancelled render leaves no files')
     assert.equal((await api('GET', `/api/projects/${long.id}/renders/latest`)).body.job.id, first.id)
+  })
+
+  it('still renders, without titles and with a warning, when FFmpeg has no drawtext filter', async (t) => {
+    if (!hasFfmpeg) return t.skip('FFmpeg not available')
+    const project = await newProject()
+    const ids = { red: (await upload(project.id, 'photo', 'red.png')).id, blue: (await upload(project.id, 'photo', 'blue.png')).id, green: (await upload(project.id, 'photo', 'green.png')).id }
+    const music = await upload(project.id, 'music', 'music.mp3')
+    const current = (await api('GET', `/api/projects/${project.id}`)).body.project
+    await api('PUT', `/api/projects/${project.id}/plan`, { plan: colourPlan(current, ids, music.id) })
+    const limited = createRenderService({ repo, tools: { ...tools, hasFilter: async (name) => name !== 'drawtext' }, log: { error() {} } })
+    const started = await limited.start(project.id)
+    let job
+    for (let i = 0; i < 600; i += 1) {
+      job = limited.get(started.id)
+      if (!['queued', 'running'].includes(job.status)) break
+      await new Promise((resolve) => setTimeout(resolve, 200))
+    }
+    assert.equal(job.status, 'done', JSON.stringify(job.error))
+    assert.ok(job.warnings.some((w) => w.includes('no drawtext filter')), JSON.stringify(job.warnings))
   })
 
   it('stopAll (used at shutdown) cancels the running and queued renders and waits for FFmpeg', async (t) => {

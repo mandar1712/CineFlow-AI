@@ -5,6 +5,15 @@ All notable changes to CineFlow AI are documented in this file. The format is ba
 
 ## [Unreleased]
 
+### Fixed
+
+- Rendering no longer fails when the installed FFmpeg has no `drawtext` filter: titles are left out with a warning.
+- Cancelling a render (and shutting down during one) now stops FFmpeg immediately on Linux and macOS as well.
+
+### Changed
+
+- CI installs a full static FFmpeg build on Linux and checks for `drawtext` before running the tests.
+
 ## [1.0.0] — 2026-12-01
 
 First public release. CineFlow AI was built in seven phases; this release contains all of them.
