@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/cineflow.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <title>Device speed test · CineFlow AI</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #0b0b0d; color: #ece7df; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+      h1 { font-size: 22px; margin: 4px 0 6px; }
+      p { color: #b9b3aa; margin: 0 0 12px; }
+      .card { background: #141417; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; margin: 14px 0; }
+      button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 16px; min-height: 46px; cursor: pointer; }
+      #run { background: #e3ab6d; color: #1a130c; width: 100%; }
+      #copy { background: #26262b; color: #ece7df; width: 100%; margin-top: 10px; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      label { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; color: #b9b3aa; }
+      label input { width: 20px; height: 20px; accent-color: #e3ab6d; }
+      #status { margin-top: 12px; min-height: 1.5em; }
+      .progress { height: 8px; background: #26262b; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+      #bar { height: 100%; width: 0; background: #e3ab6d; transition: width 0.3s; }
+      pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; color: #b9b3aa; margin: 0; max-height: 320px; overflow: auto; }
+      #videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      figure { margin: 0; }
+      video { width: 100%; border-radius: 8px; background: #000; }
+      figcaption { font-size: 12px; color: #b9b3aa; margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CineFlow device speed test</h1>
+      <p>
+        Renders a real 15-second CineFlow video (8 test photos, motion, transitions, warm look, vignette, film grain, a title and
+        music) inside this browser, then shows how long it took. It uses generated test images only; nothing is uploaded.
+      </p>
+      <p>Keep this tab open and the screen on until it finishes. The first run downloads the video engine (about 32 MB).</p>
+      <div class="card">
+        <button id="run" type="button">Start the test</button>
+        <label><input id="hd" type="checkbox" /> Also try 1080p (slower, may fail on phones)</label>
+        <div id="status">Ready.</div>
+        <div class="progress"><div id="bar"></div></div>
+        <button id="copy" type="button" disabled>Copy results</button>
+      </div>
+      <div class="card"><div id="videos"></div></div>
+      <div class="card"><pre id="log"></pre></div>
+      <div class="card"><pre id="device"></pre></div>
+      <p style="font-size: 12px">
+        The video engine is <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" style="color: #e3ab6d">ffmpeg.wasm</a> (FFmpeg and x264, GPL-2.0-or-later; source at that link). Titles use the Inter font (SIL Open Font License).
+      </p>
+    </main>
+    <script type="module" src="/src/speedtest/main.js"></script>
+  </body>
+</html>
